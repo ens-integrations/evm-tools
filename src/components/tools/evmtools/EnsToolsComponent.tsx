@@ -63,12 +63,14 @@ const ENSResolverTool: React.FC = () => {
         }
       }
     } catch (err) {
-      // The Universal Resolver reverts when a name has no resolver
-      if (
-        ethers.isError(err, 'CALL_EXCEPTION') &&
-        err.reason === 'ResolverNotFound(bytes)'
-      ) {
-        setError('No address found for this ENS name.');
+      // The Universal Resolver reverts when a name has no resolver, or when an
+      // address has a primary name that does not resolve back to it
+      if (ethers.isError(err, 'CALL_EXCEPTION')) {
+        setError(
+          mode === 'forward'
+            ? 'No address found for this ENS name.'
+            : 'No ENS name found for this address.',
+        );
         return;
       }
       setError(
