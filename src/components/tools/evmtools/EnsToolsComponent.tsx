@@ -30,7 +30,8 @@ const ENSResolverTool: React.FC = () => {
       return;
     }
 
-    const provider = ethers.getDefaultProvider('mainnet');
+    // Skip the shared Alchemy key, its rate limit stalls the other backends
+    const provider = ethers.getDefaultProvider('mainnet', { alchemy: '-' });
     if (!provider) {
       return;
     }
@@ -62,6 +63,16 @@ const ENSResolverTool: React.FC = () => {
         }
       }
     } catch (err) {
+      // The Universal Resolver reverts when a name has no resolver, or when an
+      // address has a primary name that does not resolve back to it
+      if (ethers.isError(err, 'CALL_EXCEPTION')) {
+        setError(
+          mode === 'forward'
+            ? 'No address found for this ENS name.'
+            : 'No ENS name found for this address.',
+        );
+        return;
+      }
       setError(
         `Failed to resolve ${
           mode === 'forward' ? 'ENS name' : 'address'

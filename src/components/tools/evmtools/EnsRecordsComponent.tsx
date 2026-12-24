@@ -35,7 +35,8 @@ const ENSRecordInspectorComponent: React.FC = () => {
     setRecords(null);
 
     try {
-      const provider = ethers.getDefaultProvider('mainnet');
+      // Skip the shared Alchemy key, its rate limit stalls the other backends
+      const provider = ethers.getDefaultProvider('mainnet', { alchemy: '-' });
 
       const node = ethers.namehash(ensName);
 
@@ -80,6 +81,14 @@ const ENSRecordInspectorComponent: React.FC = () => {
 
       setRecords(result);
     } catch (err) {
+      // The Universal Resolver reverts when a name has no resolver
+      if (
+        ethers.isError(err, 'CALL_EXCEPTION') &&
+        err.reason === 'ResolverNotFound(bytes)'
+      ) {
+        setError('No resolver found for this ENS name.');
+        return;
+      }
       console.error('ENS lookup error:', err);
       setError(
         'Failed to fetch ENS records. Check the name or network status.',

@@ -69,7 +69,7 @@
     "crypto-browserify": "^3.12.0",
     "dayjs": "^1.11.11",
     "embla-carousel-react": "^8.1.5",
-    "ethers": "^6.13.4",
+    "ethers": "^6.17.0",
     "ethers-multicall": "^0.2.3",
     "ffjavascript": "^0.2.46",
     "firebase": "^9.6.6",
